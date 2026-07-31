@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Wiki</title>
+<style>
+:root {
+  --fg: #000; --bg: #fff; --page-bg: #ececec;
+  --primary-pale: #8cf; --primary-light: #18f; --primary-mid: #04b; --primary-dark: #014;
+  --secondary-pale: #ffc; --secondary-light: #fe8; --secondary-mid: #db4; --secondary-dark: #841;
+  --tertiary-pale: #eee; --tertiary-light: #ccc; --tertiary-mid: #999; --tertiary-dark: #666;
+  --header-bg: #171717; --card-border: #bbb;
+}
+* { box-sizing: border-box; }
+html { font-size: 16px; }
+body {
+  margin: 0; padding: 0; background: var(--page-bg); color: var(--fg);
+  font-family: arial, helvetica, sans-serif; font-size: 0.8em; line-height: 1.5;
+}
+a { color: var(--primary-mid); text-decoration: none; }
+a:hover { background: var(--primary-mid); color: var(--bg); }
+
+/* ── Header ─────────────────────────────── */
+#header {
+  padding: 1.4em 1.2em 1em 1.2em; color: var(--bg);
+  background: linear-gradient(to bottom, #000, var(--header-bg) 60%, #2a2a2a);
+}
+#siteTitle { font-size: 2.2em; font-weight: bold; line-height: 1.1; }
+#siteTitle .thin { font-weight: normal; font-style: italic; color: #ddd; }
+#siteSubtitle { font-size: 1em; color: var(--tertiary-mid); margin-top: 0.2em; }
+
+/* ── Horizontal topic menu ──────────────── */
+#mainMenu {
+  background: var(--header-bg); padding: 0.35em 0.8em; border-bottom: 3px solid #000;
+}
+#mainMenu a {
+  color: #fff; font-weight: bold; display: inline-block;
+  padding: 0.15em 0.6em; margin-right: 0.2em;
+}
+#mainMenu a:hover { background: var(--secondary-mid); color: #000; }
+
+/* ── Layout ─────────────────────────────── */
+#displayArea { margin: 1em 19em 5em 1em; }
+#sidebar { position: absolute; right: 6px; top: 8.2em; width: 17.5em; font-size: 0.95em; }
+
+/* ── Sidebar ────────────────────────────── */
+#sidebarSearch .searchLabel { color: var(--tertiary-dark); margin-bottom: 0.2em; }
+#sidebarSearch input {
+  width: 100%; padding: 0.35em 0.5em; font-size: 1em;
+  border: 1px solid var(--tertiary-mid); background: var(--bg); color: var(--fg);
+}
+#sidebarSearch input:focus { outline: 2px solid var(--primary-pale); }
+#sidebarCommands { margin: 0.5em 0 0.8em 0; }
+#sidebarCommands a { display: block; padding: 0.1em 0.3em; color: var(--primary-mid); cursor: pointer; }
+#sidebarCommands a:hover { background: var(--secondary-light); color: var(--primary-dark); }
+.tabBar { padding-left: 0.4em; }
+.tab {
+  display: inline-block; cursor: pointer; padding: 0.2em 0.7em; margin-right: 0.2em;
+  border: 1px solid var(--card-border); border-bottom: none;
+  border-radius: 4px 4px 0 0; color: var(--tertiary-dark); background: var(--tertiary-pale);
+  font-size: 0.95em;
+}
+.tab:hover { background: var(--secondary-light); color: var(--primary-dark); }
+.tab.tabSelected {
+  color: var(--primary-dark); background: var(--bg); font-weight: bold;
+  border-bottom: 1px solid var(--bg); position: relative; top: 1px;
+}
+.tabContents {
+  border: 1px solid var(--card-border); padding: 0.6em 0.6em; background: var(--bg);
+  max-height: 65vh; overflow-y: auto;
+}
+.tabContents ul { list-style: none; margin: 0; padding: 0; }
+.tabContents li { margin: 0.15em 0; overflow-wrap: anywhere; }
+.timelineHeader, .groupHeader {
+  font-weight: bold; color: var(--secondary-dark); margin: 0.7em 0 0.2em 0;
+  border-bottom: 1px solid var(--tertiary-light);
+}
+.timelineHeader:first-child, .groupHeader:first-child { margin-top: 0; }
+.searchMeta { color: var(--tertiary-mid); font-size: 0.9em; margin-bottom: 0.4em; }
+
+/* ── Tiddlers: white cards on gray page ─── */
+.tiddler {
+  margin: 0 0 1.4em 0; padding: 0.9em 1.3em 0 1.3em;
+  background: var(--bg); border: 1px solid var(--card-border);
+  box-shadow: 2px 2px 5px rgba(0,0,0,0.15);
+}
+.tiddler.highlighted { border-color: var(--secondary-mid); box-shadow: 0 0 6px var(--secondary-mid); }
+.tiddlerTitleBar { position: relative; }
+.tiddlerFolder { font-size: 0.85em; font-weight: bold; color: var(--tertiary-dark); }
+.tiddlerFolder a { color: var(--tertiary-dark); cursor: pointer; }
+.tiddlerFolder a:hover { background: var(--secondary-light); color: var(--primary-dark); }
+.tiddlerTitle {
+  font-size: 1.7em; font-weight: bold; color: #47a; line-height: 1.15;
+  padding-right: 9em;
+}
+.tiddlerSubtitle { font-size: 0.85em; font-style: italic; color: var(--tertiary-mid); margin-top: 0.1em; }
+.toolbar { position: absolute; right: 0; top: 0.2em; font-size: 0.85em; visibility: hidden; }
+.tiddler:hover .toolbar, .tiddler.highlighted .toolbar { visibility: visible; }
+.toolbar a {
+  color: var(--tertiary-mid); border: 1px solid transparent; padding: 0.1em 0.4em; cursor: pointer;
+}
+.toolbar a:hover {
+  color: var(--primary-dark); background: var(--secondary-light); border: 1px solid var(--secondary-mid);
+}
+
+/* ── Related footer ─────────────────────── */
+.tiddlerFooter {
+  margin: 1.2em -1.3em 0 -1.3em; padding: 0.6em 1.3em 0.7em 1.3em;
+  border-top: 1px dashed var(--tertiary-light); background: #f7f7f7;
+  font-size: 0.9em; color: var(--tertiary-dark);
+}
+.tiddlerFooter .footerRow { margin: 0.2em 0; }
+.tiddlerFooter .footerLabel { color: var(--tertiary-mid); margin-right: 0.4em; }
+.tiddlerFooter a {
+  display: inline-block; font-weight: bold; padding: 0 0.45em; margin: 0.1em 0.25em 0.1em 0;
+  border: 1px solid var(--tertiary-light); border-radius: 3px; background: var(--bg);
+}
+.tiddlerFooter a:hover { background: var(--secondary-light); color: var(--primary-dark); }
+
+/* ── Rendered markdown ──────────────────── */
+.viewer { margin-top: 0.8em; }
+.viewer h1, .viewer h2, .viewer h3, .viewer h4 { color: var(--primary-dark); line-height: 1.25; }
+.viewer h1 { font-size: 1.35em; border-bottom: 2px solid var(--tertiary-light); padding-bottom: 0.15em; }
+.viewer h2 { font-size: 1.25em; border-bottom: 1px solid var(--tertiary-light); padding-bottom: 0.1em; }
+.viewer h3 { font-size: 1.1em; }
+.viewer p, .viewer ul, .viewer ol { margin: 0.6em 0; }
+.viewer li { margin: 0.25em 0; }
+.viewer code {
+  font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.95em;
+  background: var(--tertiary-pale); border: 1px solid var(--tertiary-light);
+  padding: 0 0.25em; border-radius: 2px;
+}
+.viewer pre {
+  background: var(--tertiary-pale); border: 1px solid var(--tertiary-light);
+  padding: 0.7em 0.9em; overflow-x: auto; border-radius: 3px; line-height: 1.4;
+}
+.viewer pre code { background: none; border: none; padding: 0; }
+.viewer blockquote {
+  margin: 0.6em 0; padding: 0.1em 1em; border-left: 3px solid var(--tertiary-light);
+  color: var(--tertiary-dark);
+}
+.viewer table { border-collapse: collapse; margin: 0.8em 0; font-size: 0.95em; }
+.viewer th, .viewer td { border: 1px solid var(--tertiary-light); padding: 0.3em 0.7em; text-align: left; }
+.viewer th { background: var(--primary-mid); color: var(--bg); }
+.viewer tr:nth-child(even) td { background: var(--tertiary-pale); }
+.viewer img { max-width: 100%; }
+.viewer hr { border: none; border-top: 1px dashed var(--tertiary-light); }
+.viewer a.externalLink { border-bottom: 1px dotted var(--primary-mid); }
+.viewer a.brokenLink { color: var(--tertiary-mid); text-decoration: line-through; cursor: default; }
+.viewer a.brokenLink:hover { background: none; color: var(--tertiary-mid); }
+
+/* ── Narrow screens ─────────────────────── */
+@media (max-width: 900px) {
+  #sidebar { position: static; width: auto; margin: 0 1em 1em 1em; }
+  #displayArea { margin: 1em 1em 3em 1em; }
+}
+</style>
+</head>
+<body>
+
+<div id="header">
+  <div id="siteTitle">AI Wiki<span class="thin">: curated by AI</span></div>
+  <div id="siteSubtitle">bookmarks, references &amp; notes</div>
+</div>
+
+<div id="mainMenu"></div>
+
+<div id="sidebar">
+  <div id="sidebarSearch">
+    <div class="searchLabel">search</div>
+    <input id="searchBox" type="search" placeholder="" autocomplete="off">
+  </div>
+  <div id="sidebarCommands">
+    <a id="cmdCloseAll">close all</a>
+    <a id="cmdOpenAll">open all</a>
+    <a id="cmdPermaview">permaview</a>
+  </div>
+  <div id="sidebarTabs">
+    <div class="tabBar">
+      <span class="tab tabSelected" data-tab="timeline">Timeline</span><span class="tab" data-tab="all">All</span><span class="tab" data-tab="folders">Folders</span>
+    </div>
+    <div class="tabContents" id="tabContents"></div>
+  </div>
+</div>
+
+<div id="displayArea"></div>
+
+<script src="scripts/marked.min.js"></script>
+<script src="wiki-data.js"></script>
+<script>
+const WIKI_DATA = window.WIKI_DATA || {};
+const paths = Object.keys(WIKI_DATA);
+const $ = s => document.querySelector(s);
+if (!paths.length) {
+  document.getElementById('displayArea').innerHTML =
+    '<div class="tiddler" style="padding-bottom:1em"><p><b>wiki-data.js not found or empty.</b> ' +
+    'Run <code>python3 scripts/build-wiki.py</code> to generate it.</p></div>';
+}
+
+// ── link resolution ──────────────────────────────────────
+function normalize(p) {
+  const parts = [];
+  for (const seg of p.split('/')) {
+    if (seg === '' || seg === '.') continue;
+    if (seg === '..') parts.pop(); else parts.push(seg);
+  }
+  return parts.join('/');
+}
+
+function resolveLink(href, fromPath) {
+  if (/^[a-z]+:/i.test(href) || href.startsWith('#')) return null;
+  const dir = fromPath.includes('/') ? fromPath.slice(0, fromPath.lastIndexOf('/')) : '';
+  let target = normalize(href.startsWith('/') ? href.slice(1) : (dir ? dir + '/' : '') + href);
+  target = target.replace(/#.*$/, '');
+  if (WIKI_DATA[target]) return target;
+  if (WIKI_DATA[target + '/README.md']) return target + '/README.md';
+  if (WIKI_DATA[target + '.md']) return target + '.md';
+  return undefined; // internal-looking but missing
+}
+
+// ── link graph (for related-tiddlers footers) ────────────
+const OUTGOING = {}, BACKLINKS = {};
+for (const p of paths) { OUTGOING[p] = new Set(); BACKLINKS[p] = new Set(); }
+for (const p of paths) {
+  for (const m of WIKI_DATA[p].content.matchAll(/\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g)) {
+    const t = resolveLink(m[1], p);
+    if (t && t !== p) { OUTGOING[p].add(t); BACKLINKS[t].add(p); }
+  }
+}
+
+function fmtDate(iso) {
+  return new Date(iso + 'T12:00:00').toLocaleDateString('en-US',
+    { year: 'numeric', month: 'long', day: 'numeric' });
+}
+
+// ── tiddler display ──────────────────────────────────────
+const story = () => $('#displayArea');
+const tidEl = path => story().querySelector(`[data-path="${CSS.escape(path)}"]`);
+
+function renderContent(path) {
+  const html = marked.parse(WIKI_DATA[path].content, { gfm: true, breaks: false });
+  const div = document.createElement('div');
+  div.className = 'viewer';
+  div.innerHTML = html;
+  div.querySelectorAll('a[href]').forEach(a => {
+    const href = a.getAttribute('href');
+    if (/^[a-z]+:/i.test(href)) {
+      a.classList.add('externalLink'); a.target = '_blank'; a.rel = 'noopener';
+      return;
+    }
+    if (href.startsWith('#')) { a.removeAttribute('href'); return; }
+    const target = resolveLink(href, path);
+    if (target) {
+      a.setAttribute('href', '#' + encodeURIComponent(target));
+      a.addEventListener('click', e => { e.preventDefault(); openTiddler(target, true); });
+    } else if (/\.(?!md$)[a-z0-9]+$/i.test(href.replace(/#.*$/, ''))) {
+      // non-markdown file (html, image, pdf, ...) — plain relative link, not a wiki page
+    } else {
+      a.classList.add('brokenLink'); a.removeAttribute('href'); a.title = 'no such page: ' + href;
+    }
+  });
+  return div;
+}
+
+function footerRow(label, targets) {
+  if (!targets.length) return null;
+  const row = document.createElement('div');
+  row.className = 'footerRow';
+  const lab = document.createElement('span');
+  lab.className = 'footerLabel'; lab.textContent = label;
+  row.appendChild(lab);
+  for (const t of targets) row.appendChild(linkFor(t));
+  return row;
+}
+
+function makeFooter(path) {
+  const d = WIKI_DATA[path];
+  const byTitle = (a, b) => WIKI_DATA[a].title.localeCompare(WIKI_DATA[b].title);
+  // siblings: other pages filed in the same folder (for a folder README these are its children)
+  const siblings = d.folder
+    ? paths.filter(p => p !== path && WIKI_DATA[p].folder === d.folder).sort(byTitle)
+    : paths.filter(p => p !== path && p.endsWith('/README.md')).sort(byTitle);
+  const backlinks = [...BACKLINKS[path]].sort(byTitle);
+  const rows = [
+    footerRow(d.folder ? `related in ${d.folder}:` : 'topics:', siblings),
+    footerRow('linked from:', backlinks),
+  ].filter(Boolean);
+  if (!rows.length) return null;
+  const f = document.createElement('div');
+  f.className = 'tiddlerFooter';
+  rows.forEach(r => f.appendChild(r));
+  return f;
+}
+
+function makeTiddler(path) {
+  const d = WIKI_DATA[path];
+  const t = document.createElement('div');
+  t.className = 'tiddler'; t.dataset.path = path;
+
+  const bar = document.createElement('div');
+  bar.className = 'tiddlerTitleBar';
+  bar.innerHTML =
+    `<div class="toolbar">` +
+    `<a data-cmd="close">close</a>` +
+    `<a data-cmd="closeOthers">close others</a>` +
+    `<a data-cmd="permalink">permalink</a>` +
+    `</div>` +
+    `<div class="tiddlerFolder"></div>` +
+    `<div class="tiddlerTitle"></div>` +
+    `<div class="tiddlerSubtitle">modified ${fmtDate(d.mtime)} — <code>${path}</code></div>`;
+  if (d.folder) {
+    const fl = document.createElement('a');
+    fl.textContent = d.folder + ' ▾';
+    const idx = d.folder + '/README.md';
+    if (WIKI_DATA[idx] && path !== idx) {
+      fl.onclick = () => openTiddler(idx, true);
+    } else {
+      fl.onclick = () => setTab('folders');
+    }
+    bar.querySelector('.tiddlerFolder').appendChild(fl);
+  }
+  bar.querySelector('.tiddlerTitle').textContent = d.title;
+  bar.querySelector('[data-cmd="close"]').onclick = () => closeTiddler(path);
+  bar.querySelector('[data-cmd="closeOthers"]').onclick = () => closeOthers(path);
+  bar.querySelector('[data-cmd="permalink"]').onclick = () => {
+    history.replaceState(null, '', '#' + encodeURIComponent(path));
+    navigator.clipboard && navigator.clipboard.writeText(location.href).catch(() => {});
+  };
+  t.appendChild(bar);
+  t.appendChild(renderContent(path));
+  const footer = makeFooter(path);
+  if (footer) t.appendChild(footer);
+  return t;
+}
+
+function openTiddler(path, scroll) {
+  let t = tidEl(path);
+  if (!t) {
+    t = makeTiddler(path);
+    story().insertBefore(t, story().firstChild);
+  }
+  if (scroll) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  story().querySelectorAll('.tiddler.highlighted').forEach(x => x.classList.remove('highlighted'));
+  t.classList.add('highlighted');
+  setTimeout(() => t.classList.remove('highlighted'), 1200);
+  updateHash();
+}
+
+function closeTiddler(path) { const t = tidEl(path); if (t) t.remove(); updateHash(); }
+function closeOthers(path) {
+  story().querySelectorAll('.tiddler').forEach(t => { if (t.dataset.path !== path) t.remove(); });
+  updateHash();
+}
+function closeAll() { story().querySelectorAll('.tiddler').forEach(t => t.remove()); updateHash(); }
+function openAll() {
+  for (const p of [...paths].sort().reverse()) openTiddler(p, false);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function updateHash() {
+  const open = [...story().querySelectorAll('.tiddler')].map(t => t.dataset.path);
+  history.replaceState(null, '', open.length ? '#' + open.map(encodeURIComponent).join(';') : location.pathname);
+}
+
+$('#cmdCloseAll').onclick = closeAll;
+$('#cmdOpenAll').onclick = openAll;
+$('#cmdPermaview').onclick = () => {
+  updateHash();
+  navigator.clipboard && navigator.clipboard.writeText(location.href).catch(() => {});
+};
+
+// ── sidebar tabs ─────────────────────────────────────────
+function linkFor(path) {
+  const a = document.createElement('a');
+  a.href = '#' + encodeURIComponent(path);
+  a.textContent = WIKI_DATA[path].title;
+  a.onclick = e => { e.preventDefault(); openTiddler(path, true); };
+  return a;
+}
+
+function renderTimeline(el) {
+  const byDate = {};
+  for (const p of paths) (byDate[WIKI_DATA[p].mtime] ??= []).push(p);
+  for (const date of Object.keys(byDate).sort().reverse()) {
+    const h = document.createElement('div');
+    h.className = 'timelineHeader'; h.textContent = fmtDate(date);
+    el.appendChild(h);
+    const ul = document.createElement('ul');
+    for (const p of byDate[date].sort()) {
+      const li = document.createElement('li'); li.appendChild(linkFor(p)); ul.appendChild(li);
+    }
+    el.appendChild(ul);
+  }
+}
+
+function renderAll(el) {
+  const ul = document.createElement('ul');
+  for (const p of [...paths].sort((a, b) => WIKI_DATA[a].title.localeCompare(WIKI_DATA[b].title))) {
+    const li = document.createElement('li'); li.appendChild(linkFor(p)); ul.appendChild(li);
+  }
+  el.appendChild(ul);
+}
+
+function renderFolders(el) {
+  const byFolder = {};
+  for (const p of paths) (byFolder[WIKI_DATA[p].folder || '(root)'] ??= []).push(p);
+  for (const f of Object.keys(byFolder).sort()) {
+    const h = document.createElement('div');
+    h.className = 'groupHeader'; h.textContent = f;
+    el.appendChild(h);
+    const ul = document.createElement('ul');
+    for (const p of byFolder[f].sort()) {
+      const li = document.createElement('li'); li.appendChild(linkFor(p)); ul.appendChild(li);
+    }
+    el.appendChild(ul);
+  }
+}
+
+const TABS = { timeline: renderTimeline, all: renderAll, folders: renderFolders };
+function setTab(name) {
+  document.querySelectorAll('.tab').forEach(t =>
+    t.classList.toggle('tabSelected', t.dataset.tab === name));
+  const el = $('#tabContents');
+  el.innerHTML = '';
+  TABS[name](el);
+}
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => setTab(t.dataset.tab));
+
+// ── search ───────────────────────────────────────────────
+$('#searchBox').addEventListener('input', e => {
+  const q = e.target.value.trim().toLowerCase();
+  if (!q) { setTab(currentTab()); return; }
+  const el = $('#tabContents');
+  el.innerHTML = '';
+  const hits = paths.filter(p =>
+    WIKI_DATA[p].title.toLowerCase().includes(q) ||
+    WIKI_DATA[p].content.toLowerCase().includes(q));
+  const meta = document.createElement('div');
+  meta.className = 'searchMeta';
+  meta.textContent = `${hits.length} result${hits.length === 1 ? '' : 's'} for “${e.target.value.trim()}”`;
+  el.appendChild(meta);
+  const ul = document.createElement('ul');
+  for (const p of hits.sort()) {
+    const li = document.createElement('li'); li.appendChild(linkFor(p)); ul.appendChild(li);
+  }
+  el.appendChild(ul);
+});
+$('#searchBox').addEventListener('keydown', e => {
+  if (e.key === 'Enter') {
+    const first = $('#tabContents ul a');
+    if (first) first.click();
+  }
+  if (e.key === 'Escape') { e.target.value = ''; setTab(currentTab()); }
+});
+const currentTab = () => document.querySelector('.tab.tabSelected')?.dataset.tab || 'timeline';
+
+// ── horizontal topic menu ────────────────────────────────
+function buildMenu() {
+  const menu = $('#mainMenu');
+  const home = document.createElement('a');
+  home.href = '#README.md'; home.textContent = 'Home';
+  home.onclick = e => { e.preventDefault(); openTiddler('README.md', true); };
+  menu.appendChild(home);
+  const folders = [...new Set(paths.map(p => WIKI_DATA[p].folder).filter(Boolean))].sort();
+  for (const f of folders) {
+    const idx = WIKI_DATA[f + '/README.md'] ? f + '/README.md' : null;
+    const a = document.createElement('a');
+    a.textContent = idx ? WIKI_DATA[idx].title : f;
+    if (idx) {
+      a.href = '#' + encodeURIComponent(idx);
+      a.onclick = e => { e.preventDefault(); openTiddler(idx, true); };
+    }
+    menu.appendChild(a);
+  }
+}
+
+// ── boot ─────────────────────────────────────────────────
+if (paths.length) {
+  buildMenu();
+  setTab('timeline');
+  const initial = location.hash
+    ? location.hash.slice(1).split(';').map(decodeURIComponent).filter(p => WIKI_DATA[p])
+    : [];
+  if (initial.length) {
+    for (const p of initial.reverse()) openTiddler(p, false);
+  } else if (WIKI_DATA['README.md']) {
+    openTiddler('README.md', false);
+  }
+  window.scrollTo(0, 0);
+}
+</script>
+</body>
+</html>
